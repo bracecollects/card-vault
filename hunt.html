@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hunt List · Card Vault by BraceCollects</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{
+    --navy:#1d2b4c; --navy-2:#2a3b63; --cream:#f4eedd; --cream-2:#ebe3cc;
+    --lime:#d7e64a; --ink:#1d2b4c; --muted:#5d6782; --line:#d9cfb3;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--ink);
+       font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  header{background:var(--navy);color:var(--cream);padding:28px 20px 22px}
+  .wrap{max-width:1180px;margin:0 auto}
+  .brand{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--lime);font-weight:700}
+  h1{margin:4px 0 6px;font-size:30px;letter-spacing:-.01em}
+  .sub{color:#c9cfdf;font-size:14px}
+  .controls{position:sticky;top:0;z-index:5;background:var(--cream);border-bottom:1px solid var(--line);padding:12px 20px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .chip{border:1.5px solid var(--navy);background:transparent;color:var(--navy);border-radius:999px;
+        padding:5px 12px;font-size:13px;font-weight:600;cursor:pointer}
+  .chip .n{opacity:.6;font-weight:500;margin-left:4px}
+  .chip.on{background:var(--navy);color:var(--cream)}
+  .row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:13px;color:var(--muted)}
+  select{font:inherit;padding:4px 8px;border:1.5px solid var(--navy);border-radius:6px;background:#fff;color:var(--navy)}
+  label{display:flex;gap:6px;align-items:center;cursor:pointer}
+  main{padding:20px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+  .img{position:relative;aspect-ratio:5/6;background:var(--cream-2);display:flex;align-items:center;justify-content:center}
+  .img img{max-width:100%;max-height:100%;object-fit:contain}
+  .score{position:absolute;top:10px;left:10px;background:var(--navy);color:var(--lime);font-weight:800;
+         border-radius:8px;padding:4px 8px;font-size:15px}
+  .score small{color:var(--cream);font-weight:500;font-size:10px;margin-left:2px}
+  .new{position:absolute;top:10px;right:10px;background:var(--lime);color:var(--navy);font-weight:800;
+       font-size:11px;letter-spacing:.08em;border-radius:6px;padding:3px 7px}
+  .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .tgt{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .title{font-weight:600;font-size:14px;line-height:1.3}
+  .price{display:flex;align-items:baseline;gap:8px}
+  .price b{font-size:20px}
+  .price span{font-size:12px;color:var(--muted)}
+  .tags{display:flex;flex-wrap:wrap;gap:5px}
+  .tag{font-size:11px;background:var(--cream);border:1px solid var(--line);border-radius:5px;padding:2px 6px}
+  .tag.hot{background:var(--lime);border-color:var(--lime);font-weight:700}
+  .tag.warn{background:#f6dcd4;border-color:#ecc0b3}
+  .actions{margin-top:auto;display:flex;gap:8px;padding-top:4px}
+  .btn{flex:1;text-align:center;text-decoration:none;background:var(--navy);color:var(--cream);
+       border-radius:8px;padding:8px;font-weight:700;font-size:13px}
+  .hide{border:1.5px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;
+        padding:8px 10px;font-size:12px;cursor:pointer}
+  .empty{text-align:center;color:var(--muted);padding:60px 20px}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 20px 40px}
+  footer button{background:none;border:none;color:var(--navy);text-decoration:underline;cursor:pointer;font:inherit}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand">Card Vault · BraceCollects</div>
+  <h1>Hunt List</h1>
+  <div class="sub" id="sub">Loading…</div>
+</div></header>
+
+<div class="controls"><div class="wrap">
+  <div class="chips" id="chips"></div>
+  <div class="row">
+    <label>Sort
+      <select id="sort">
+        <option value="score">Best score</option>
+        <option value="new">Newest found</option>
+        <option value="ending">Ending soonest</option>
+        <option value="low">Price: low to high</option>
+      </select>
+    </label>
+    <label><input type="checkbox" id="onlyNew"> New since last visit</label>
+    <label><input type="checkbox" id="onlyAuc"> Auctions only</label>
+    <label><input type="checkbox" id="onlyMis"> Misspelled only</label>
+  </div>
+</div></div>
+
+<main><div class="wrap">
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>Nothing matches right now.</div>
+</div></main>
+
+<footer>
+  Listing data from eBay. Prices and availability change. Check the listing before buying.
+  <span id="hiddenNote"></span>
+</footer>
+
+<script>
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+let data = {targets:[], items:[]};
+let hidden = new Set(store.get("hunt.hidden", []));
+const lastVisit = store.get("hunt.lastVisit", null);
+let activeTarget = "all";
+
+const $ = id => document.getElementById(id);
+const fmt = n => n == null ? "—" : "$" + n.toFixed(2);
+
+function timeLeft(iso){
+  if(!iso) return "";
+  const ms = new Date(iso) - Date.now();
+  if(ms <= 0) return "Ended";
+  const h = ms/36e5;
+  if(h < 1) return Math.round(ms/6e4) + "m left";
+  if(h < 48) return Math.round(h) + "h left";
+  return Math.round(h/24) + "d left";
+}
+function ago(iso){
+  const m = (Date.now() - new Date(iso))/6e4;
+  if(m < 60) return Math.round(m) + " min ago";
+  if(m < 1440) return Math.round(m/60) + " hr ago";
+  return Math.round(m/1440) + " days ago";
+}
+const isNew = it => lastVisit && new Date(it.first_seen) > new Date(lastVisit);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function render(){
+  const names = Object.fromEntries(data.targets.map(t => [t.id, t.name]));
+  const visible = data.items.filter(i => !hidden.has(i.id));
+
+  // chips
+  const counts = {};
+  visible.forEach(i => counts[i.target] = (counts[i.target]||0) + 1);
+  $("chips").innerHTML = [{id:"all", name:"All"}, ...data.targets].map(t =>
+    `<button class="chip ${activeTarget===t.id?"on":""}" data-t="${t.id}">${esc(t.name)}<span class="n">${t.id==="all"?visible.length:(counts[t.id]||0)}</span></button>`
+  ).join("");
+
+  let items = visible.filter(i =>
+    (activeTarget==="all" || i.target===activeTarget) &&
+    (!$("onlyNew").checked || isNew(i)) &&
+    (!$("onlyAuc").checked || i.auction) &&
+    (!$("onlyMis").checked || i.misspelled));
+
+  const s = $("sort").value;
+  items.sort((a,b) =>
+    s==="new"    ? new Date(b.first_seen) - new Date(a.first_seen) :
+    s==="ending" ? new Date(a.ends||8e15) - new Date(b.ends||8e15) :
+    s==="low"    ? (a.total??1e9) - (b.total??1e9) :
+                   b.score - a.score || (a.total??1e9) - (b.total??1e9));
+
+  $("grid").innerHTML = items.map(i => {
+    const tags = (i.reasons||[]).map(r => {
+      const cls = /Misspelled|No bids|Under your/.test(r) ? "hot" : /over your|feedback/.test(r) ? "warn" : "";
+      return `<span class="tag ${cls}">${esc(r)}</span>`;
+    }).join("");
+    const kind = i.auction ? `Auction · ${i.bids||0} bid${i.bids===1?"":"s"} · ${timeLeft(i.ends)}` : (i.best_offer ? "Buy It Now · Best Offer" : "Buy It Now");
+    return `<article class="card">
+      <div class="img">
+        ${i.image ? `<img src="${esc(i.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}
+        <div class="score">${i.score}<small>/100</small></div>
+        ${isNew(i) ? `<div class="new">NEW</div>` : ""}
+      </div>
+      <div class="body">
+        <div class="tgt">${esc(names[i.target]||i.target)}</div>
+        <div class="title">${esc(i.title)}</div>
+        <div class="price"><b>${fmt(i.total)}</b><span>${i.shipping ? `incl. ${fmt(i.shipping)} ship` : (i.shipping===0 ? "free ship" : "")}</span></div>
+        <div style="font-size:12px;color:var(--muted)">${kind}</div>
+        <div class="tags">${tags}</div>
+        <div class="actions">
+          <a class="btn" href="${esc(i.url)}" target="_blank" rel="noopener">View on eBay</a>
+          <button class="hide" data-hide="${esc(i.id)}" title="Hide this listing">Hide</button>
+        </div>
+      </div>
+    </article>`;
+  }).join("");
+  $("empty").hidden = items.length > 0;
+  $("hiddenNote").innerHTML = hidden.size ? ` · ${hidden.size} hidden <button id="unhide">Show hidden</button>` : "";
+}
+
+document.addEventListener("click", e => {
+  const c = e.target.closest("[data-t]");
+  if(c){ activeTarget = c.dataset.t; render(); return; }
+  const h = e.target.closest("[data-hide]");
+  if(h){ hidden.add(h.dataset.hide); store.set("hunt.hidden", [...hidden]); render(); return; }
+  if(e.target.id === "unhide"){ hidden.clear(); store.set("hunt.hidden", []); render(); }
+});
+["sort","onlyNew","onlyAuc","onlyMis"].forEach(id => $(id).addEventListener("change", render));
+
+fetch("data/hunt.json", {cache:"no-store"})
+  .then(r => r.json())
+  .then(d => {
+    data = d;
+    const newCount = data.items.filter(isNew).length;
+    $("sub").textContent = `${data.items.length} live listings across ${data.targets.length} hunts · updated ${ago(data.updated)}` +
+      (lastVisit ? ` · ${newCount} new since your last visit` : "");
+    render();
+    store.set("hunt.lastVisit", new Date().toISOString());
+  })
+  .catch(() => { $("sub").textContent = "Couldn't load data/hunt.json yet. The first tracker run creates it."; });
+</script>
+</body>
+</html>
