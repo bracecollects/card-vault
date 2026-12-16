@@ -1,0 +1,153 @@
+# Card Vault Hunt List: what the tracker searches for on eBay.
+#
+# Each target has:
+#   queries    - searches sent to eBay (add misspellings here; each is a separate search)
+#   must_have  - groups of words; a listing title must contain at least one word from EVERY group
+#   exclude    - words that knock a listing out for this target (on top of exclude_words below)
+#   spellings  - the correct player spelling(s); a matching title WITHOUT these is flagged "Misspelled"
+#   max_price  - optional: what you'd pay (item + shipping, USD). Under it scores higher; well over it scores lower.
+#
+# Edit, commit, and the next run picks it up.
+
+marketplace: EBAY_US
+category_ids: "261328"        # eBay: Sports Trading Card Singles
+
+exclude_words:
+  - reprint
+  - custom
+  - proxy
+  - digital
+  - facsimile
+  - "art card"
+  - aceo
+  - "you pick"
+  - "u pick"
+  - "pick your"
+  - "choose your"
+  - "lot of"
+  - "team set"
+  - "rp "
+
+ignore_item_ids: []           # paste eBay item IDs here to hide them for good
+
+targets:
+
+  - id: buxton-raywave
+    name: Byron Buxton | 2025 Topps Chrome Raywave
+    queries:
+      - 2025 topps chrome byron buxton raywave
+      - 2025 topps chrome buxton ray wave
+      - 2025 chrome buxton raywave refractor
+      - 2025 topps chrome buxtin raywave
+    must_have:
+      - [buxton, buxtin, buxon, buxston]
+      - [raywave, "ray wave", ray-wave]
+      - [chrome]
+      - ["2025"]
+    spellings: [buxton]
+    max_price:
+
+  - id: kostov-merlin-gamers
+    name: Kostov | Merlin Gamers
+    queries:
+      - merlin gamers kostov
+      - topps merlin kostov gamers
+      - merlin gamer kostov
+      - merlin gamers kostow
+    must_have:
+      - [kostov, kostow, kostof]
+      - [merlin, merlyn]
+      - [gamers, gamer]
+    spellings: [kostov]
+    max_price:
+
+  - id: alajbegovic-merlin-gamers
+    name: Kerim Alajbegović | Merlin Gamers
+    queries:
+      - merlin gamers alajbegovic
+      - topps merlin kerim alajbegovic gamers
+      - merlin gamer alajbegovich
+      - merlin gamers kerim
+    must_have:
+      - [alajbegovic, alajbegović, alajbegovich, alajbegovič, alajbegovi, kerim]
+      - [merlin, merlyn]
+      - [gamers, gamer]
+    spellings: [alajbegovic, alajbegović]
+    max_price:
+
+  - id: alajbegovic-any
+    name: Kerim Alajbegović | All cards
+    queries:
+      - kerim alajbegovic
+      - alajbegovic rookie
+      - alajbegovic topps
+      - alajbegovich card
+      - kerim alajbegović
+    must_have:
+      - [alajbegovic, alajbegović, alajbegovich, alajbegovič, alajbegovi]
+    exclude: [gamers, gamer]   # Merlin Gamers has its own target above
+    spellings: [alajbegovic, alajbegović]
+    max_price:
+
+  - id: maza-any
+    name: Ibrahim Maza | All cards
+    queries:
+      - ibrahim maza
+      - ibrahim maza rookie
+      - ibrahim maza topps
+      - ibrahim mazza
+      - ibraheem maza
+    must_have:
+      - [maza, mazza]
+      - [ibrahim, ibraheem, ibrahima, ibrahem]
+    spellings: ["ibrahim maza"]
+    max_price:
+
+  - id: mauer-psa10
+    name: Joe Mauer | PSA 10
+    queries:
+      - joe mauer psa 10
+      - mauer psa 10
+      - joe mauer psa gem mint 10
+      - joe maur psa 10
+    must_have:
+      - [mauer, maur, mauler]
+      - ["psa 10", psa10, "gem mint 10", "gem mt 10", "psa gem mt 10"]
+    exclude: ["psa 9", "psa 8", "bgs", "sgc", "cgc", "dna"]
+    spellings: [mauer]
+    max_price:
+
+  - id: mauer-2013-chrome
+    name: Joe Mauer | 2013 Topps Chrome rainbow
+    queries:
+      - 2013 topps chrome joe mauer refractor
+      - 2013 topps chrome mauer
+      - 2013 chrome joe maur
+    must_have:
+      - [mauer, maur]
+      - ["2013"]
+      - [chrome]
+    exclude: [bowman, heritage, finest]
+    spellings: [mauer]
+    max_price:
+
+  - id: mauer-flagship-rainbows
+    name: Joe Mauer | 2014 / 2017 / 2018 Topps parallels
+    queries:
+      - 2014 topps joe mauer parallel
+      - 2017 topps joe mauer parallel
+      - 2018 topps joe mauer parallel
+      - 2014 topps mauer gold
+      - 2017 topps mauer gold
+      - 2018 topps mauer gold
+      - 2017 topps joe maur
+    must_have:
+      - [mauer, maur]
+      - ["2014", "2017", "2018"]
+      - [topps]
+      - [gold, black, foil, rainbow, "vintage stock", "independence day", "mother's day", "mothers day",
+         "father's day", "fathers day", "memorial day", camo, clear, pink, red, blue, green, orange,
+         purple, "printing plate", "1/1", "/"]
+    exclude: [chrome, heritage, bowman, finest, "stadium club", archives, allen, gypsy, update, opening day]
+    spellings: [mauer]
+    max_price:
