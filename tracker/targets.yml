@@ -151,3 +151,108 @@ targets:
     exclude: [chrome, heritage, bowman, finest, "stadium club", archives, allen, gypsy, update, opening day]
     spellings: [mauer]
     max_price:
+
+  - id: dadason-merlin
+    name: Viktor Daðason | Merlin
+    queries:
+      - merlin viktor dadason
+      - topps merlin dadason
+      - merlin dadasson
+      - merlin viktor bjarki
+    must_have:
+      - [dadason, daðason, dadasson, dadasen, dadsson]
+      - [merlin, merlyn]
+    spellings: [dadason, daðason]
+    max_price:
+
+  - id: buxton-red-5
+    name: Byron Buxton | Topps Red /5
+    queries:
+      - topps byron buxton red /5
+      - buxton red 5/5
+      - buxton red refractor /5
+      - buxtin red /5
+    must_have:
+      - [buxton, buxtin, buxon, buxston]
+      - [red]
+      - ["/5 ", "/05 ", "of 5 "]
+      - [topps, bowman]
+    spellings: [buxton]
+    max_price:
+
+  - id: buxton-1of1
+    name: Byron Buxton | 1/1
+    queries:
+      - byron buxton 1/1
+      - buxton 1/1
+      - buxton one of one
+      - buxtin 1/1
+    must_have:
+      - [buxton, buxtin, buxon, buxston]
+      - ["1/1", "one of one", "1 of 1"]
+    spellings: [buxton]
+    max_price:
+
+  - id: buxton-murakami
+    name: Byron Buxton | 2025 Topps Chrome Murakami
+    queries:
+      - 2025 topps chrome buxton murakami
+      - buxton murakami
+      - buxtin murakami
+    must_have:
+      - [buxton, buxtin, buxon, buxston]
+      - [murakami, murakmi]
+    spellings: [buxton]
+    max_price:
+
+  - id: buxton-tributaries
+    name: Byron Buxton | 2026 Topps Tribute Tributaries
+    queries:
+      - 2026 topps tribute buxton tributaries
+      - buxton tributaries
+      - topps tribute buxton
+      - buxtin tribute
+    must_have:
+      - [buxton, buxtin, buxon, buxston]
+      - [tributaries, tributary, tribute]
+      - ["2026"]
+    spellings: [buxton]
+    max_price:
+
+  - id: twins-red-5
+    name: Twins | Topps Red /5
+    queries:
+      - topps twins red /5
+      - minnesota twins red /5
+      - twins red refractor /5
+      - twins red 5/5
+    must_have:
+      - [twins, minnesota]
+      - [red]
+      - ["/5 ", "/05 ", "of 5 "]
+      - [topps, bowman]
+    max_price:
+
+  - id: twins-mirror
+    name: Twins | Topps Golden Mirror
+    queries:
+      - topps golden mirror twins
+      - golden mirror minnesota twins
+      - topps mirror image variation twins
+      - twins golden mirror ssp
+    must_have:
+      - [twins, minnesota]
+      - [mirror]
+    max_price:
+
+  - id: twins-1of1
+    name: Twins | 1/1
+    queries:
+      - topps twins 1/1
+      - minnesota twins 1/1
+      - twins one of one
+      - twins printing plate 1/1
+    must_have:
+      - [twins, minnesota]
+      - ["1/1", "one of one", "1 of 1"]
+    max_price:
