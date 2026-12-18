@@ -274,7 +274,7 @@ def run(mock_path=None):
     items = sorted(found.values(), key=lambda i: (-i["score"], i.get("total") or 1e9))
     out = {
         "updated": now_s,
-        "targets": [{"id": t["id"], "name": t["name"]} for t in cfg["targets"]],
+        "targets": [{"id": t["id"], "name": t["name"], "sport": t.get("sport", "other")} for t in cfg["targets"]],
         "items": items,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
