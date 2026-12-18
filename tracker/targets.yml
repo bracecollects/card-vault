@@ -262,17 +262,19 @@ targets:
     max_price:
 
   - id: twins-1of1
-    name: Twins | 1/1
+    name: Twins | Topps & Bowman 1/1
     sport: baseball
     queries:
       - topps twins 1/1
       - topps minnesota twins 1/1
       - topps twins one of one
       - topps twins printing plate 1/1
+      - bowman twins 1/1
+      - bowman chrome twins 1/1
     must_have:
       - [twins, minnesota]
       - ["1/1", "one of one", "1 of 1"]
-      - [topps]
+      - [topps, bowman]
     max_price:
 
   - id: mauer-psa-under10
