@@ -55,6 +55,45 @@
   .empty{text-align:center;color:var(--muted);padding:60px 20px}
   footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 20px 40px}
   footer button{background:none;border:none;color:var(--navy);text-decoration:underline;cursor:pointer;font:inherit}
+  .more{display:block;margin:20px auto 0;border:1.5px solid var(--navy);background:transparent;color:var(--navy);
+        border-radius:999px;padding:9px 22px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+  .controls{transition:transform .2s ease}
+
+  /* ---------- phones ---------- */
+  @media (max-width:640px){
+    header{padding:12px 14px 10px}
+    .brand{font-size:10px}
+    h1{font-size:20px;margin:1px 0 2px}
+    .sub{font-size:12px}
+
+    .controls{padding:8px 0 6px}
+    .controls.tucked{transform:translateY(-100%)}
+    .chips,.row{flex-wrap:nowrap;overflow-x:auto;padding:0 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    .chips::-webkit-scrollbar,.row::-webkit-scrollbar{display:none}
+    .chips{margin-bottom:6px}
+    .chip{flex:0 0 auto;padding:4px 10px;font-size:12px;white-space:nowrap}
+    .row{gap:6px;font-size:12px}
+    .row label{flex:0 0 auto;white-space:nowrap;border:1.5px solid var(--line);border-radius:999px;padding:3px 10px;background:#fff}
+    .row label:has(input:checked){background:var(--lime);border-color:var(--lime);color:var(--navy);font-weight:700}
+    .row input[type=checkbox]{display:none}
+    select{padding:2px 6px;font-size:12px}
+
+    main{padding:10px}
+    .grid{grid-template-columns:1fr;gap:8px}
+    .card{flex-direction:row;border-radius:10px}
+    .img{flex:0 0 92px;aspect-ratio:auto;min-height:128px}
+    .score{top:6px;left:6px;padding:2px 5px;font-size:13px;border-radius:6px}
+    .score small{display:none}
+    .new{top:auto;bottom:6px;right:auto;left:6px;font-size:9px;padding:2px 5px}
+    .body{padding:8px 10px;gap:4px;min-width:0}
+    .tgt{font-size:10px}
+    .title{font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .price b{font-size:17px}
+    .tag{font-size:10px;padding:1px 5px}
+    .actions{gap:6px;padding-top:2px}
+    .btn{padding:6px;font-size:12px}
+    .hide{padding:6px 8px;font-size:11px}
+  }
 </style>
 </head>
 <body>
@@ -84,6 +123,7 @@
 <main><div class="wrap">
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty" hidden>Nothing matches right now.</div>
+  <button class="more" id="more" hidden>Show more</button>
 </div></main>
 
 <footer>
@@ -100,6 +140,8 @@ let data = {targets:[], items:[]};
 let hidden = new Set(store.get("hunt.hidden", []));
 const lastVisit = store.get("hunt.lastVisit", null);
 let activeTarget = "all";
+const PAGE = 40;
+let current = [], shown = PAGE;
 
 const $ = id => document.getElementById(id);
 const fmt = n => n == null ? "—" : "$" + n.toFixed(2);
@@ -122,7 +164,7 @@ function ago(iso){
 const isNew = it => lastVisit && new Date(it.first_seen) > new Date(lastVisit);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
-function render(){
+function render(keepCount){
   const names = Object.fromEntries(data.targets.map(t => [t.id, t.name]));
   const visible = data.items.filter(i => !hidden.has(i.id));
 
@@ -146,7 +188,9 @@ function render(){
     s==="low"    ? (a.total??1e9) - (b.total??1e9) :
                    b.score - a.score || (a.total??1e9) - (b.total??1e9));
 
-  $("grid").innerHTML = items.map(i => {
+  current = items;
+  if(!keepCount) shown = PAGE;
+  $("grid").innerHTML = items.slice(0, shown).map(i => {
     const tags = (i.reasons||[]).map(r => {
       const cls = /Misspelled|No bids|Under your/.test(r) ? "hot" : /over your|feedback/.test(r) ? "warn" : "";
       return `<span class="tag ${cls}">${esc(r)}</span>`;
@@ -172,17 +216,35 @@ function render(){
     </article>`;
   }).join("");
   $("empty").hidden = items.length > 0;
+  $("more").hidden = items.length <= shown;
+  $("more").textContent = `Show more (${items.length - shown} left)`;
   $("hiddenNote").innerHTML = hidden.size ? ` · ${hidden.size} hidden <button id="unhide">Show hidden</button>` : "";
 }
 
 document.addEventListener("click", e => {
   const c = e.target.closest("[data-t]");
-  if(c){ activeTarget = c.dataset.t; render(); return; }
+  if(c){ activeTarget = c.dataset.t; render(); window.scrollTo({top: 0}); return; }
   const h = e.target.closest("[data-hide]");
-  if(h){ hidden.add(h.dataset.hide); store.set("hunt.hidden", [...hidden]); render(); return; }
+  if(h){ hidden.add(h.dataset.hide); store.set("hunt.hidden", [...hidden]); render(true); return; }
+  if(e.target.id === "more"){ shown += PAGE; render(true); return; }
   if(e.target.id === "unhide"){ hidden.clear(); store.set("hunt.hidden", []); render(); }
 });
-["sort","onlyNew","onlyAuc","onlyMis"].forEach(id => $(id).addEventListener("change", render));
+["sort","onlyNew","onlyAuc","onlyMis"].forEach(id => $(id).addEventListener("change", () => render()));
+
+// load more automatically near the bottom
+if("IntersectionObserver" in window){
+  new IntersectionObserver(es => { if(es[0].isIntersecting && !$("more").hidden){ shown += PAGE; render(true); } },
+    {rootMargin:"600px"}).observe($("more"));
+}
+
+// phones: tuck the filter bar away while scrolling down, bring it back on scroll up
+let lastY = window.scrollY;
+window.addEventListener("scroll", () => {
+  const y = window.scrollY, bar = document.querySelector(".controls");
+  if(window.innerWidth <= 640 && y > lastY + 4 && y > 160) bar.classList.add("tucked");
+  else if(y < lastY - 4 || y < 160) bar.classList.remove("tucked");
+  lastY = y;
+}, {passive:true});
 
 fetch("data/hunt.json", {cache:"no-store"})
   .then(r => r.json())
