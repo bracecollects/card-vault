@@ -49,10 +49,12 @@ def get_token(client_id, client_secret):
         return json.load(r)["access_token"]
 
 
-def search(token, query, marketplace, category_ids, limit=100):
-    params = {"q": query, "limit": str(limit), "sort": "newlyListed"}
+def search(token, query, marketplace, category_ids, limit=100, sort="newlyListed", auctions_only=False):
+    params = {"q": query, "limit": str(limit), "sort": sort}
     if category_ids:
         params["category_ids"] = category_ids
+    if auctions_only:
+        params["filter"] = "buyingOptions:{AUCTION}"
     url = SEARCH_URL + "?" + urllib.parse.urlencode(params)
     req = urllib.request.Request(url, headers={
         "Authorization": f"Bearer {token}",
@@ -231,7 +233,11 @@ def run(mock_path=None):
         if not cid or not secret:
             sys.exit("Missing EBAY_CLIENT_ID / EBAY_CLIENT_SECRET")
         token = get_token(cid, secret)
-        fetch = lambda q: search(token, q, cfg.get("marketplace", "EBAY_US"), cfg.get("category_ids"))
+        mkt, cats = cfg.get("marketplace", "EBAY_US"), cfg.get("category_ids")
+        # two passes per query: the newest listings (mostly Buy It Now), plus live auctions
+        # ending soonest, so auctions don't get crowded out of the newest-100
+        fetch = lambda q: (search(token, q, mkt, cats)
+                           + search(token, q, mkt, cats, limit=100, sort="endingSoonest", auctions_only=True))
 
     found = {}
     for target in cfg["targets"]:
