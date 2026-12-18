@@ -266,12 +266,13 @@ targets:
     sport: baseball
     queries:
       - topps twins 1/1
-      - minnesota twins 1/1
-      - twins one of one
-      - twins printing plate 1/1
+      - topps minnesota twins 1/1
+      - topps twins one of one
+      - topps twins printing plate 1/1
     must_have:
       - [twins, minnesota]
       - ["1/1", "one of one", "1 of 1"]
+      - [topps]
     max_price:
 
   - id: mauer-psa-under10
