@@ -19,6 +19,11 @@
   h1{margin:4px 0 6px;font-size:30px;letter-spacing:-.01em}
   .sub{color:#c9cfdf;font-size:14px}
   .controls{position:sticky;top:0;z-index:5;background:var(--cream);border-bottom:1px solid var(--line);padding:12px 20px}
+  .sports{display:flex;gap:0;margin-bottom:10px;border:1.5px solid var(--navy);border-radius:10px;overflow:hidden;width:max-content}
+  .sport{border:none;background:transparent;color:var(--navy);padding:6px 16px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+  .sport + .sport{border-left:1.5px solid var(--navy)}
+  .sport .n{opacity:.6;font-weight:500;margin-left:4px}
+  .sport.on{background:var(--navy);color:var(--lime)}
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
   .chip{border:1.5px solid var(--navy);background:transparent;color:var(--navy);border-radius:999px;
         padding:5px 12px;font-size:13px;font-weight:600;cursor:pointer}
@@ -71,6 +76,8 @@
     .chips,.row{flex-wrap:nowrap;overflow-x:auto;padding:0 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
     .chips::-webkit-scrollbar,.row::-webkit-scrollbar{display:none}
     .chips{margin-bottom:6px}
+    .sports{margin:0 12px 6px}
+    .sport{padding:4px 12px;font-size:13px}
     .chip{flex:0 0 auto;padding:4px 10px;font-size:12px;white-space:nowrap}
     .row{gap:6px;font-size:12px}
     .row label{flex:0 0 auto;white-space:nowrap;border:1.5px solid var(--line);border-radius:999px;padding:3px 10px;background:#fff}
@@ -104,6 +111,7 @@
 </div></header>
 
 <div class="controls"><div class="wrap">
+  <div class="sports" id="sports"></div>
   <div class="chips" id="chips"></div>
   <div class="row">
     <label>Sort
@@ -140,6 +148,8 @@ let data = {targets:[], items:[]};
 let hidden = new Set(store.get("hunt.hidden", []));
 const lastVisit = store.get("hunt.lastVisit", null);
 let activeTarget = "all";
+let activeSport = store.get("hunt.sport", "all");
+const SPORTS = [["all","All"],["baseball","\u26be Baseball"],["soccer","\u26bd Soccer"]];
 const PAGE = 40;
 let current = [], shown = PAGE;
 
@@ -168,14 +178,24 @@ function render(keepCount){
   const names = Object.fromEntries(data.targets.map(t => [t.id, t.name]));
   const visible = data.items.filter(i => !hidden.has(i.id));
 
-  // chips
-  const counts = {};
-  visible.forEach(i => counts[i.target] = (counts[i.target]||0) + 1);
-  $("chips").innerHTML = [{id:"all", name:"All"}, ...data.targets].map(t =>
-    `<button class="chip ${activeTarget===t.id?"on":""}" data-t="${t.id}">${esc(t.name)}<span class="n">${t.id==="all"?visible.length:(counts[t.id]||0)}</span></button>`
+  // sport tabs, then the searches inside the chosen sport
+  const sportOf = Object.fromEntries(data.targets.map(t => [t.id, t.sport || "other"]));
+  const counts = {}, sportCounts = {all: visible.length};
+  visible.forEach(i => { counts[i.target] = (counts[i.target]||0) + 1;
+                         const sp = sportOf[i.target]; sportCounts[sp] = (sportCounts[sp]||0) + 1; });
+  $("sports").innerHTML = SPORTS.map(([id, label]) =>
+    `<button class="sport ${activeSport===id?"on":""}" data-s="${id}">${label}<span class="n">${sportCounts[id]||0}</span></button>`
+  ).join("");
+  const inSport = t => activeSport==="all" || (t.sport||"other")===activeSport;
+  const tlist = data.targets.filter(inSport);
+  if(activeTarget!=="all" && !tlist.some(t => t.id===activeTarget)) activeTarget = "all";
+  const sportTotal = activeSport==="all" ? visible.length : (sportCounts[activeSport]||0);
+  $("chips").innerHTML = [{id:"all", name:"All"}, ...tlist].map(t =>
+    `<button class="chip ${activeTarget===t.id?"on":""}" data-t="${t.id}">${esc(t.name)}<span class="n">${t.id==="all"?sportTotal:(counts[t.id]||0)}</span></button>`
   ).join("");
 
   let items = visible.filter(i =>
+    (activeSport==="all" || sportOf[i.target]===activeSport) &&
     (activeTarget==="all" || i.target===activeTarget) &&
     (!$("onlyNew").checked || isNew(i)) &&
     (!$("onlyAuc").checked || i.auction) &&
@@ -222,6 +242,8 @@ function render(keepCount){
 }
 
 document.addEventListener("click", e => {
+  const sp = e.target.closest("[data-s]");
+  if(sp){ activeSport = sp.dataset.s; activeTarget = "all"; store.set("hunt.sport", activeSport); render(); window.scrollTo({top: 0}); return; }
   const c = e.target.closest("[data-t]");
   if(c){ activeTarget = c.dataset.t; render(); window.scrollTo({top: 0}); return; }
   const h = e.target.closest("[data-hide]");
