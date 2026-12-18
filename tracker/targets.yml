@@ -5,6 +5,7 @@
 #   must_have  - groups of words; a listing title must contain at least one word from EVERY group
 #   exclude    - words that knock a listing out for this target (on top of exclude_words below)
 #   spellings  - the correct player spelling(s); a matching title WITHOUT these is flagged "Misspelled"
+#   sport      - baseball or soccer (groups the searches on the page)
 #   max_price  - optional: what you'd pay (item + shipping, USD). Under it scores higher; well over it scores lower.
 #
 # Edit, commit, and the next run picks it up.
@@ -34,6 +35,7 @@ targets:
 
   - id: buxton-raywave
     name: Byron Buxton | 2025 Topps Chrome Raywave
+    sport: baseball
     queries:
       - 2025 topps chrome byron buxton raywave
       - 2025 topps chrome buxton ray wave
@@ -49,6 +51,7 @@ targets:
 
   - id: kostov-merlin-gamers
     name: Kostov | Merlin Gamers
+    sport: soccer
     queries:
       - merlin gamers kostov
       - topps merlin kostov gamers
@@ -63,6 +66,7 @@ targets:
 
   - id: alajbegovic-merlin-gamers
     name: Kerim Alajbegović | Merlin Gamers
+    sport: soccer
     queries:
       - merlin gamers alajbegovic
       - topps merlin kerim alajbegovic gamers
@@ -77,6 +81,7 @@ targets:
 
   - id: alajbegovic-any
     name: Kerim Alajbegović | All cards
+    sport: soccer
     queries:
       - kerim alajbegovic
       - alajbegovic rookie
@@ -91,6 +96,7 @@ targets:
 
   - id: maza-any
     name: Ibrahim Maza | All cards
+    sport: soccer
     queries:
       - ibrahim maza
       - ibrahim maza rookie
@@ -105,6 +111,7 @@ targets:
 
   - id: mauer-psa10
     name: Joe Mauer | PSA 10
+    sport: baseball
     queries:
       - joe mauer psa 10
       - mauer psa 10
@@ -119,6 +126,7 @@ targets:
 
   - id: mauer-2013-chrome
     name: Joe Mauer | 2013 Topps Chrome rainbow
+    sport: baseball
     queries:
       - 2013 topps chrome joe mauer refractor
       - 2013 topps chrome mauer
@@ -133,6 +141,7 @@ targets:
 
   - id: mauer-flagship-rainbows
     name: Joe Mauer | 2014 / 2017 / 2018 Topps parallels
+    sport: baseball
     queries:
       - 2014 topps joe mauer parallel
       - 2017 topps joe mauer parallel
@@ -154,6 +163,7 @@ targets:
 
   - id: dadason-merlin
     name: Viktor Daðason | Merlin
+    sport: soccer
     queries:
       - merlin viktor dadason
       - topps merlin dadason
@@ -167,6 +177,7 @@ targets:
 
   - id: buxton-red-5
     name: Byron Buxton | Topps Red /5
+    sport: baseball
     queries:
       - topps byron buxton red /5
       - buxton red 5/5
@@ -182,6 +193,7 @@ targets:
 
   - id: buxton-1of1
     name: Byron Buxton | 1/1
+    sport: baseball
     queries:
       - byron buxton 1/1
       - buxton 1/1
@@ -195,6 +207,7 @@ targets:
 
   - id: buxton-murakami
     name: Byron Buxton | 2025 Topps Chrome Murakami
+    sport: baseball
     queries:
       - 2025 topps chrome buxton murakami
       - buxton murakami
@@ -207,6 +220,7 @@ targets:
 
   - id: buxton-tributaries
     name: Byron Buxton | 2026 Topps Tribute Tributaries
+    sport: baseball
     queries:
       - 2026 topps tribute buxton tributaries
       - buxton tributaries
@@ -221,6 +235,7 @@ targets:
 
   - id: twins-red-5
     name: Twins | Topps Red /5
+    sport: baseball
     queries:
       - topps twins red /5
       - minnesota twins red /5
@@ -235,6 +250,7 @@ targets:
 
   - id: twins-mirror
     name: Twins | Topps Golden Mirror
+    sport: baseball
     queries:
       - topps golden mirror twins
       - golden mirror minnesota twins
@@ -247,6 +263,7 @@ targets:
 
   - id: twins-1of1
     name: Twins | 1/1
+    sport: baseball
     queries:
       - topps twins 1/1
       - minnesota twins 1/1
@@ -255,4 +272,21 @@ targets:
     must_have:
       - [twins, minnesota]
       - ["1/1", "one of one", "1 of 1"]
+    max_price:
+
+  - id: mauer-psa-under10
+    name: Joe Mauer | PSA 9 and lower
+    sport: baseball
+    queries:
+      - joe mauer psa 9
+      - joe mauer psa 8
+      - joe mauer psa 7
+      - joe mauer psa
+      - joe maur psa 9
+    must_have:
+      - [mauer, maur, mauler]
+      - ["psa 9", psa9, "psa 8", psa8, "psa 7", psa7, "psa 6", psa6, "psa 5", psa5,
+         "psa 4", psa4, "psa 3", psa3, "psa 2", psa2, "psa 1", psa1, "mint 9", "nm-mt 8", "nm 7"]
+    exclude: ["psa 10", psa10, "gem mint 10", "gem mt 10", "bgs", "sgc", "cgc", "psa dna", "auto grade 10"]
+    spellings: [mauer]
     max_price:
