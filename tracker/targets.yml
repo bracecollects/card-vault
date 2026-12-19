@@ -94,6 +94,20 @@ targets:
     spellings: [alajbegovic, alajbegović]
     max_price:
 
+  - id: maza-merlin
+    name: Ibrahim Maza | Merlin
+    sport: soccer
+    queries:
+      - ibrahim maza merlin
+      - topps merlin ibrahim maza
+      - merlin maza rookie
+      - merlin ibrahim mazza
+    must_have:
+      - [maza, mazza]
+      - [merlin, merlyn]
+    spellings: ["ibrahim maza", maza]
+    max_price:
+
   - id: maza-any
     name: Ibrahim Maza | All cards
     sport: soccer
