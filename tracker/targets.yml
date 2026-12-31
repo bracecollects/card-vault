@@ -307,3 +307,35 @@ targets:
     exclude: ["psa 10", psa10, "gem mint 10", "gem mt 10", "bgs", "sgc", "cgc", "psa dna", "auto grade 10"]
     spellings: [mauer]
     max_price:
+
+  - id: mauer-2026-black-white
+    name: Joe Mauer | 2026 Topps Black & White
+    sport: baseball
+    queries:
+      - 2026 topps black white mauer
+      - 2026 topps black and white joe mauer
+      - 2026 topps black & white mauer
+      - 2026 topps black white joe maur
+    must_have:
+      - [mauer, maur, mauler]
+      - ["2026"]
+      - [topps]
+      - ["black & white", "black and white", "black/white", "black white", "black-white", "b&w"]
+    spellings: [mauer]
+    max_price:
+
+  - id: buxton-2026-black-white
+    name: Byron Buxton | 2026 Topps Black & White
+    sport: baseball
+    queries:
+      - 2026 topps black white buxton
+      - 2026 topps black and white byron buxton
+      - 2026 topps black & white buxton
+      - 2026 topps black white buxtin
+    must_have:
+      - [buxton, buxtin, buxon, buxston]
+      - ["2026"]
+      - [topps]
+      - ["black & white", "black and white", "black/white", "black white", "black-white", "b&w"]
+    spellings: [buxton]
+    max_price:
